@@ -5,6 +5,28 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/manus-storage/raksha-hero-web_ca1d7b6d.webp",
+        "destination": "https://files.manuscdn.com/user_upload_by_module/session_file/310519663816916406/PoGoyxLpPITlDIFc.webp",
+        "type": 302
+      },
+      {
+        "source": "/manus-storage/raksha-card-web_999ddaa3.webp",
+        "destination": "https://files.manuscdn.com/user_upload_by_module/session_file/310519663816916406/CTtUPFFjDTouuCYg.webp",
+        "type": 302
+      },
+      {
+        "source": "/manus-storage/rakhi-mark-web_ea9b9557.webp",
+        "destination": "https://files.manuscdn.com/user_upload_by_module/session_file/310519663816916406/KuaqSrxgScMXWixk.webp",
+        "type": 302
+      },
+      {
+        "source": "/manus-storage/rakhi-medallion-web_d735780b.webp",
+        "destination": "https://files.manuscdn.com/user_upload_by_module/session_file/310519663816916406/uMKtxyVZkNwnSpUH.webp",
+        "type": 302
+      }
+    ],
     "rewrites": [
       {
         "source": "**",

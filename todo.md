@@ -1,0 +1,8 @@
+# Launch QA Checklist
+
+- [x] Exercise create, copy-link, share, deep-link, history, and create-another-wish flows with English, Hindi, spaced, long, and Unicode names.
+- [x] Verify responsive layout and tap targets from 320px through 430px and at desktop widths.
+- [x] Validate card PNG output, accessible semantics, reduced-motion behavior, and runtime errors.
+- [x] Implement named `/wish/:name` links, graceful unknown-route fallback, and metadata/social-sharing hardening.
+- [x] Confirm Firebase SPA rewrite behavior and production build quality.
+- [x] Commit, push, and confirm the final CI run passes on `main`.

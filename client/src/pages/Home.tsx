@@ -3,7 +3,6 @@
  * ivory invitation stock, vermilion emotion, marigold ornament and gentle tactile motion.
  */
 import { useEffect, useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import {
   ArrowDown,
   Check,
@@ -16,63 +15,108 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 import GreetingCard from "@/components/GreetingCard";
+import {
+  absoluteWishUrl,
+  normalizeCreator,
+  shareCaption,
+  socialDescription,
+  socialTitle,
+  toWishPath,
+} from "@/lib/wish";
 
-const DEFAULT_RECIPIENT = "मेरे प्यारे भाई / बहन";
+type HomeProps = {
+  routeCreator?: string;
+};
 
-function getRecipientFromUrl() {
-  const value = new URLSearchParams(window.location.search).get("to")?.trim();
-  return value ? value.slice(0, 48) : "";
+function legacyCreatorFromUrl() {
+  return normalizeCreator(
+    new URLSearchParams(window.location.search).get("to")
+  );
 }
 
-function createWishUrl(name: string) {
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.searchParams.set("to", name);
-  return url.toString();
+function updateMeta(selector: string, content: string) {
+  const element = document.head.querySelector<HTMLMetaElement>(selector);
+  if (element) element.content = content;
 }
 
-function shareCaption(name: string, url: string) {
-  const recipient = name || DEFAULT_RECIPIENT;
-  return `प्रिय ${recipient},\n\nआपके लिए एक छोटी-सी राखी की शुभकामना।\nरक्षा बंधन की हार्दिक शुभकामनाएँ!\n\n${url}`;
+function useSocialMetadata(creator: string) {
+  useEffect(() => {
+    const title = socialTitle(creator);
+    const description = socialDescription(creator);
+    const url = creator ? absoluteWishUrl(creator) : window.location.href;
+    document.title = title;
+    updateMeta('meta[name="description"]', description);
+    updateMeta('meta[property="og:title"]', title);
+    updateMeta('meta[property="og:description"]', description);
+    updateMeta('meta[property="og:url"]', url);
+    updateMeta('meta[name="twitter:title"]', title);
+    updateMeta('meta[name="twitter:description"]', description);
+    let canonical = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+  }, [creator]);
 }
 
-export default function Home() {
+export default function Home({ routeCreator }: HomeProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [initialRecipient] = useState(getRecipientFromUrl);
-  const [name, setName] = useState(initialRecipient);
-  const [recipient, setRecipient] = useState(initialRecipient);
+  const [, setLocation] = useLocation();
+  const [name, setName] = useState(() =>
+    normalizeCreator(routeCreator || legacyCreatorFromUrl())
+  );
+  const [creator, setCreator] = useState(() =>
+    normalizeCreator(routeCreator || legacyCreatorFromUrl())
+  );
   const [linkCopied, setLinkCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const currentLink = recipient
-    ? createWishUrl(recipient)
-    : window.location.href;
+  useSocialMetadata(creator);
 
   useEffect(() => {
-    if (initialRecipient) {
-      window.setTimeout(() => {
+    const fromRoute = normalizeCreator(routeCreator);
+    const fromLegacyLink = routeCreator ? "" : legacyCreatorFromUrl();
+    const incomingCreator = fromRoute || fromLegacyLink;
+    setName(incomingCreator);
+    setCreator(incomingCreator);
+
+    if (!routeCreator && fromLegacyLink) {
+      setLocation(toWishPath(fromLegacyLink), { replace: true });
+      return;
+    }
+
+    if (incomingCreator) {
+      const timer = window.setTimeout(() => {
         document
           .getElementById("your-wish")
           ?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 160);
+      return () => window.clearTimeout(timer);
     }
-  }, [initialRecipient]);
+  }, [routeCreator, setLocation]);
+
+  const currentLink = creator ? absoluteWishUrl(creator) : window.location.href;
 
   const createWish = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const cleanName = name.trim().slice(0, 48);
+    const cleanName = normalizeCreator(name);
 
     if (!cleanName) {
-      toast.error("पहले नाम लिखिए — फिर हम आपकी शुभकामना सजाएँगे।");
+      toast.error("पहले अपना नाम लिखिए — फिर हम आपकी शुभकामना सजाएँगे।");
       inputRef.current?.focus();
       return;
     }
 
-    setRecipient(cleanName);
-    const url = createWishUrl(cleanName);
-    window.history.replaceState({}, "", url);
+    setCreator(cleanName);
+    setName(cleanName);
+    setLocation(toWishPath(cleanName));
     window.setTimeout(() => {
       document
         .getElementById("your-wish")
@@ -81,7 +125,7 @@ export default function Home() {
   };
 
   const copyLink = async () => {
-    const url = recipient ? createWishUrl(recipient) : window.location.href;
+    const url = creator ? absoluteWishUrl(creator) : window.location.href;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -101,16 +145,19 @@ export default function Home() {
   };
 
   const nativeShare = async () => {
-    const url = recipient ? createWishUrl(recipient) : window.location.href;
-    const text = shareCaption(recipient, url);
+    const url = creator ? absoluteWishUrl(creator) : window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "रक्षा बंधन की शुभकामना", text, url });
+        await navigator.share({
+          title: socialTitle(creator),
+          text: shareCaption(creator, url),
+          url,
+        });
       } catch (error) {
-        if ((error as DOMException).name !== "AbortError") copyLink();
+        if ((error as Error).name !== "AbortError") await copyLink();
       }
     } else {
-      copyLink();
+      await copyLink();
     }
   };
 
@@ -118,16 +165,26 @@ export default function Home() {
     if (!cardRef.current) return;
     setIsDownloading(true);
     try {
+      await document.fonts.ready;
+      const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         pixelRatio: 3,
         backgroundColor: "#fff9eb",
+        filter: node =>
+          !(
+            node instanceof HTMLImageElement &&
+            node.dataset.exportExclude === "true"
+          ),
       });
       const link = document.createElement("a");
-      link.download = `raksha-bandhan-${(recipient || "wishes").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "-")}.png`;
+      const safeName = (creator || "wishes")
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "-");
+      link.download = `raksha-bandhan-${safeName}.png`;
       link.href = dataUrl;
       link.click();
-      toast.success("आपकी ग्रीटिंग कार्ड तैयार है।");
+      toast.success("आपकी हाई-रिज़ॉल्यूशन ग्रीटिंग कार्ड तैयार है।");
     } catch {
       toast.error("कार्ड अभी डाउनलोड नहीं हो पाया। कृपया दोबारा कोशिश करें।");
     } finally {
@@ -137,19 +194,19 @@ export default function Home() {
 
   const startFresh = () => {
     setName("");
-    setRecipient("");
-    window.history.replaceState({}, "", window.location.pathname);
-    window.setTimeout(() => inputRef.current?.focus(), 100);
+    setCreator("");
+    setLocation("/");
+    window.setTimeout(() => inputRef.current?.focus(), 140);
   };
 
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(recipient, currentLink))}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(creator, currentLink))}`;
 
   return (
     <div className="site-shell">
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Raksha Bandhan Wishes होम">
+        <a className="brand" href="/" aria-label="रिश्तों की डोर होम">
           <img
-            src="/manus-storage/rakhi-mark-v2_0876d668.png"
+            src="/manus-storage/rakhi-mark-web_ea9b9557.webp"
             alt=""
             aria-hidden="true"
           />
@@ -195,10 +252,10 @@ export default function Home() {
           </div>
 
           <div className="hero__right" aria-hidden="true">
-            <img src="/manus-storage/raksha-hero_fcb85d1f.jpg" alt="" />
+            <img src="/manus-storage/raksha-hero-web_ca1d7b6d.webp" alt="" />
             <img
               className="hero__medallion"
-              src="/manus-storage/rakhi-medallion-v2_8d271a75.png"
+              src="/manus-storage/rakhi-medallion-web_d735780b.webp"
               alt=""
             />
             <div className="hero__note">
@@ -209,16 +266,16 @@ export default function Home() {
           </div>
 
           <form className="personalizer" onSubmit={createWish}>
-            <label htmlFor="recipient">किसके लिए यह शुभकामना है?</label>
+            <label htmlFor="creator">आपका नाम क्या है?</label>
             <div className="personalizer__field">
               <HeartHandshake size={20} aria-hidden="true" />
               <input
                 ref={inputRef}
-                id="recipient"
+                id="creator"
                 value={name}
                 onChange={event => setName(event.target.value)}
-                placeholder="यहाँ नाम लिखें"
-                maxLength={48}
+                placeholder="यहाँ अपना नाम लिखें"
+                maxLength={40}
                 autoComplete="name"
                 aria-describedby="name-help"
               />
@@ -237,11 +294,11 @@ export default function Home() {
         >
           <div className="keepsake__pattern" aria-hidden="true" />
           <div className="keepsake__intro">
-            <p className="section-tag">आपकी निजी शुभकामना</p>
+            <p className="section-tag">आपके नाम की शुभकामना</p>
             <h2 id="keepsake-title">
               यह कार्ड अब
               <br />
-              <em>{recipient || "आपके"}</em> नाम का है।
+              <em>{creator || "आपके"}</em> नाम का है।
             </h2>
             <p>
               इसे किसी भी जगह साझा कीजिए, या अपने पास एक सुंदर याद की तरह सहेज
@@ -254,7 +311,7 @@ export default function Home() {
 
           <div className="card-stage">
             <div className="card-stage__glow" aria-hidden="true" />
-            <GreetingCard ref={cardRef} recipient={recipient} />
+            <GreetingCard ref={cardRef} creator={creator} />
           </div>
 
           <div className="share-panel" aria-label="शुभकामना साझा करें">
@@ -273,6 +330,7 @@ export default function Home() {
                 type="button"
                 onClick={downloadCard}
                 disabled={isDownloading}
+                aria-busy={isDownloading}
               >
                 <Download size={19} aria-hidden="true" />{" "}
                 {isDownloading ? "तैयार हो रहा है..." : "कार्ड डाउनलोड करें"}
@@ -294,8 +352,8 @@ export default function Home() {
             <div className="share-panel__link">
               <Link2 size={15} aria-hidden="true" />
               <span>
-                {recipient
-                  ? "आपके नाम का लिंक तैयार है"
+                {creator
+                  ? "आपके नाम का निजी लिंक तैयार है"
                   : "नाम जोड़कर निजी लिंक पाएँ"}
               </span>
             </div>
@@ -327,7 +385,7 @@ export default function Home() {
       <footer className="site-footer">
         <span className="footer-brand">
           <img
-            src="/manus-storage/rakhi-mark-v2_0876d668.png"
+            src="/manus-storage/rakhi-mark-web_ea9b9557.webp"
             alt=""
             aria-hidden="true"
           />

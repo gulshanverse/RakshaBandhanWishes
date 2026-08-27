@@ -6,25 +6,26 @@ import { forwardRef } from "react";
 import { HeartHandshake, Sparkles } from "lucide-react";
 
 type GreetingCardProps = {
-  recipient: string;
+  creator: string;
 };
 
 const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
-  ({ recipient }, ref) => {
-    const name = recipient || "मेरे प्यारे भाई / बहन";
+  ({ creator }, ref) => {
+    const name = creator || "मेरे प्यारे भाई / बहन";
+    const isLongName = name.length > 28;
 
     return (
       <article
         ref={ref}
-        className="greeting-card"
-        aria-label={`रक्षा बंधन की शुभकामना ${name} के लिए`}
+        className={`greeting-card${isLongName ? " is-long-name" : ""}`}
+        aria-label={`${name} की ओर से रक्षा बंधन की शुभकामना`}
       >
         <img
           className="greeting-card__art"
-          src="/manus-storage/raksha-card-art-v2_dfefd145.jpg"
+          src="/manus-storage/raksha-card-web_999ddaa3.webp"
           alt=""
           aria-hidden="true"
-          crossOrigin="anonymous"
+          data-export-exclude="true"
         />
         <div className="greeting-card__wash" />
         <div className="greeting-card__frame" />
@@ -37,14 +38,18 @@ const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
           <p className="greeting-card__kicker">
             <Sparkles size={13} aria-hidden="true" /> रक्षा बंधन 2026
           </p>
-          <p className="greeting-card__dear">प्रिय</p>
+          <p className="greeting-card__dear">प्यार भरी शुभकामना</p>
           <h2>{name}</h2>
           <p className="greeting-card__wish">
             इस रक्षाबंधन, आपका साथ मेरे जीवन की सबसे सुंदर डोर बना रहे। हर खुशी
             में मुस्कान और हर राह में भरोसा बना रहे।
           </p>
           <div className="greeting-card__seal" aria-hidden="true">
-            <img src="/manus-storage/rakhi-mark-v2_0876d668.png" alt="" />
+            <img
+              src="/manus-storage/rakhi-mark-web_ea9b9557.webp"
+              alt=""
+              data-export-exclude="true"
+            />
             <span>
               स्नेह की
               <br />
@@ -54,7 +59,9 @@ const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
           <p className="greeting-card__signoff">
             रक्षा बंधन की हार्दिक शुभकामनाएँ
           </p>
-          <p className="greeting-card__from">दिल से, आपके अपने</p>
+          <p className="greeting-card__from">
+            — {creator || "दिल से, आपके अपने"}
+          </p>
         </div>
       </article>
     );

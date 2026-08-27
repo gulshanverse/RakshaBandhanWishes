@@ -4,15 +4,16 @@
 
 ## Features
 
-| Feature                     | What it does                                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Personalized names          | Accepts Hindi or English names, including spaces, and inserts the name into the greeting card.                       |
-| Hindi greeting              | Creates a warm Hindi Raksha Bandhan message with a crafted editorial presentation.                                   |
-| Shareable personal links    | Uses the URL query parameter `to` so a personalized link survives refreshes and can be sent directly.                |
-| WhatsApp and social sharing | Opens a prefilled WhatsApp message and uses native device sharing where available; copying the link is the fallback. |
-| Downloadable cards          | Exports the on-screen personalized card as a sharp PNG at three-times pixel density.                                 |
-| Mobile-first UI             | Supports small screens from 320px upward and expands into an asymmetric editorial desktop composition.               |
-| Festive visual system       | Uses the **Gota & Gulal** identity: ivory paper, raksha red, marigold gold, teal accents, and rakhi-inspired detail. |
+| Feature                     | What it does                                                                                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Personalized names          | Accepts Hindi or English names, including spaces, and inserts the name into the greeting card.                                                            |
+| Hindi greeting              | Creates a warm Hindi Raksha Bandhan message with a crafted editorial presentation.                                                                        |
+| Shareable personal links    | Uses named links such as `/wish/Parth` and `/wish/आरव%20शर्मा`, so a personalized link survives refreshes and can be sent directly.                       |
+| WhatsApp and social sharing | Opens a prefilled WhatsApp message and uses native device sharing where available; copying the link is the fallback.                                      |
+| Downloadable cards          | Exports the on-screen personalized card as a sharp PNG at three-times pixel density.                                                                      |
+| Social metadata             | Provides static Open Graph/Twitter card tags and a 1200×630 festive preview image; browser metadata updates to reflect a named greeting after route load. |
+| Mobile-first UI             | Supports small screens from 320px upward and expands into an asymmetric editorial desktop composition.                                                    |
+| Festive visual system       | Uses the **Gota & Gulal** identity: ivory paper, raksha red, marigold gold, teal accents, and rakhi-inspired detail.                                      |
 
 ## Technology
 
@@ -29,14 +30,14 @@ pnpm dev
 
 The development server prints a local URL. Enter a name, select **शुभकामना बनाएँ**, and test the generated URL by opening it in a new tab.
 
-| Command        | Purpose                                                                    |
-| -------------- | -------------------------------------------------------------------------- |
-| `pnpm dev`     | Start the Vite development server.                                         |
-| `pnpm lint`    | Check repository formatting with Prettier.                                 |
-| `pnpm check`   | Run the TypeScript compiler without emitting files.                        |
-| `pnpm test`    | Run the Vitest command; it succeeds cleanly when no test files exist.      |
-| `pnpm build`   | Create `dist/public`, the production static site used by Firebase Hosting. |
-| `pnpm preview` | Serve the Vite production bundle locally for a quick visual check.         |
+| Command        | Purpose                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`     | Start the Vite development server.                                                                      |
+| `pnpm lint`    | Check repository formatting with Prettier.                                                              |
+| `pnpm check`   | Run the TypeScript compiler without emitting files.                                                     |
+| `pnpm test`    | Run the Vitest unit tests for name normalization, Unicode-safe routes, share copy, and malformed links. |
+| `pnpm build`   | Create `dist/public`, the production static site used by Firebase Hosting.                              |
+| `pnpm preview` | Serve the Vite production bundle locally for a quick visual check.                                      |
 
 ## Production Build
 
@@ -50,7 +51,7 @@ pnpm test
 pnpm build
 ```
 
-The Firebase configuration publishes `dist/public` and rewrites all paths to `index.html`, which preserves query-string personalization and ensures a direct visit to any valid SPA URL is handled by the client.
+The Firebase configuration publishes `dist/public`, routes managed image paths to their optimized media URLs, and rewrites all application paths to `index.html`. This ensures a direct visit or refresh of `/wish/:name` is handled by the client.
 
 ## Firebase Hosting Setup
 
@@ -99,6 +100,8 @@ Firebase serves Hosting sites over SSL by default and supports `web.app` and `fi
 ```text
 client/src/pages/Home.tsx          Main landing page and personalisation/share logic
 client/src/components/GreetingCard.tsx  Exportable personalised greeting-card component
+client/src/lib/wish.ts             URL-safe naming, share-copy, and browser metadata utilities
+client/src/lib/wish.test.ts        Unit coverage for personalization and URL behavior
 client/src/index.css               Gota & Gulal design system and responsive styling
 firebase.json                      Firebase Hosting configuration
 .github/workflows/ci.yml           GitHub Actions validation workflow
@@ -106,7 +109,9 @@ firebase.json                      Firebase Hosting configuration
 
 ## Notes for Maintainers
 
-The experience intentionally stores no recipient information remotely. Personalized links contain only the URL-encoded display name, such as `?to=Gulshan%20Kumar`; avoid sharing sensitive information through the name field. Managed imagery is referenced from the application's configured static-media paths, while the greeting text itself is rendered locally in the browser.
+The experience intentionally stores no personal information remotely. The visitor’s name functions as the wish creator and is encoded directly in the URL path, such as `/wish/Gulshan%20Kumar`; avoid sharing sensitive information through that field. Managed imagery is optimized for mobile and mapped through Firebase Hosting redirects, while greeting text is rendered locally in the browser.
+
+The default Open Graph and Twitter metadata is present in the static HTML so social crawlers receive a festive preview image. The browser updates title and description once a named route loads. Because Firebase Hosting serves this project as a static SPA, a crawler that does not execute JavaScript receives the generic rather than name-specific metadata. If named social-card previews are a launch requirement, add an SSR or edge metadata service as a separate, deliberate backend feature.
 
 ## References
 

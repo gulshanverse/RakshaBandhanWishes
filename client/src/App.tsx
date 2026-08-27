@@ -1,35 +1,33 @@
-/** Gota & Gulal design reminder: preserve a warm, light invitation-like experience throughout routing. */
+/** Gota & Gulal design reminder: preserve a warm, light invitation-like experience across the home, named-wish, and recovery routes. */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { decodeCreatorSegment } from "./lib/wish";
 import Home from "./pages/Home";
 
 function Router() {
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/">{() => <Home />}</Route>
+      <Route path="/wish/:creator">
+        {(params: { creator: string }) => {
+          const creator = decodeCreatorSegment(params.creator);
+          return creator ? <Home routeCreator={creator} /> : <NotFound />;
+        }}
+      </Route>
+      <Route path="/wish" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster richColors position="top-center" />
           <Router />

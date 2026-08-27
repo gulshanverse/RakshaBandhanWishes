@@ -542,7 +542,27 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   opacity: 0.18;
-  background: url("/manus-storage/raksha-pattern_113b5417.jpg") center / cover;
+  background:
+    radial-gradient(
+      circle at 10% 25%,
+      rgba(182, 58, 49, 0.38) 0 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 75% 70%,
+      rgba(22, 107, 105, 0.32) 0 2px,
+      transparent 2.5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 24px,
+      rgba(220, 168, 58, 0.16) 24px 25px,
+      transparent 25px 49px
+    );
+  background-size:
+    88px 88px,
+    114px 114px,
+    100% 100%;
   mix-blend-mode: multiply;
 }
 .keepsake__intro,
@@ -1398,5 +1418,127 @@ input:focus-visible {
   }
   .card-stage::after {
     right: -28px;
+  }
+}
+
+/* Launch hardening: allow long names to remain elegant, keep the card export self-contained, and make unavailable links a graceful recovery path. */
+.greeting-card.is-long-name h2 {
+  font-size: clamp(24px, 2.7vw, 32px);
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+}
+.greeting-card.is-long-name .greeting-card__wish {
+  margin-top: 16px;
+}
+.wish-unavailable {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      circle at 14% 17%,
+      rgba(220, 168, 58, 0.22) 0 2px,
+      transparent 2.5px
+    ),
+    linear-gradient(135deg, #fff9eb, #f2e2c8);
+  background-size:
+    86px 86px,
+    100% 100%;
+}
+.wish-unavailable__card {
+  position: relative;
+  width: min(100%, 570px);
+  overflow: hidden;
+  padding: clamp(34px, 6vw, 62px);
+  border: 1px solid rgba(187, 135, 52, 0.55);
+  background: rgba(255, 251, 239, 0.92);
+  box-shadow: 0 26px 55px rgba(85, 45, 24, 0.15);
+  text-align: center;
+}
+.wish-unavailable__card::before,
+.wish-unavailable__card::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 1px dashed rgba(182, 58, 49, 0.28);
+  border-radius: 50%;
+}
+.wish-unavailable__card::before {
+  top: -76px;
+  left: -76px;
+}
+.wish-unavailable__card::after {
+  right: -76px;
+  bottom: -76px;
+  border-color: rgba(22, 107, 105, 0.28);
+}
+.wish-unavailable__mark {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  object-fit: contain;
+}
+.wish-unavailable .section-tag {
+  justify-content: center;
+}
+.wish-unavailable h1 {
+  margin: 18px 0 0;
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.18;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.wish-unavailable p:not(.section-tag) {
+  position: relative;
+  z-index: 1;
+  max-width: 410px;
+  margin: 22px auto 0;
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 16px;
+  line-height: 1.85;
+  color: #6b4a3c;
+}
+.wish-unavailable button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  margin-top: 30px;
+  border: 0;
+  padding: 0 18px;
+  background: var(--red);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  transition:
+    transform 160ms var(--ease-out),
+    background 160ms var(--ease-out);
+}
+.wish-unavailable button:hover {
+  background: var(--deep-red);
+  transform: translateY(-2px);
+}
+.wish-unavailable button:active {
+  transform: scale(0.97);
+}
+@media (max-width: 350px) {
+  .greeting-card.is-long-name h2 {
+    font-size: 22px;
+  }
+  .greeting-card.is-long-name .greeting-card__wish {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .wish-unavailable__card {
+    padding: 30px 20px;
+  }
+  .wish-unavailable h1 {
+    font-size: 36px;
   }
 }
