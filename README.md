@@ -1,4 +1,4 @@
-# Raksha Bandhan Personalized Wishes
+# Raksha Bandhan Personalized Wishes(Hindi & English)
 
 **Raksha Bandhan Personalized Wishes** is a mobile-first, shareable festival greeting experience. A visitor writes a name in Hindi or English, receives a personal Hindi wish with a stable URL, and can share or download the greeting card. The experience is intentionally frontend-only: no accounts, database, or secret keys are required.
 
