@@ -33,3 +33,7 @@ Theme state is encoded in the personalized URL through `theme`, `tone`, and `not
 ## Theme Review
 
 The final desktop review confirms the customization atelier feels integrated with the Gota & Gulal identity rather than added as a generic control panel. The four theme options, three tones, and note field maintain the Hindi-first hierarchy, asymmetric composition, and keepsake-card centerpiece. The selected Neelam preview reads as a distinct stationery variation while preserving the same brand system. Visual review recommendation: ship the current direction.
+
+## Recipient and Carousel QA
+
+The 390px personalized route renders the recipient name in the card, while the sender remains in the signoff. The compact carousel displays three theme cards with previous/next controls and keeps the selected Neelam state visible. The 1440px route renders the Gulabi theme with a recipient name and preserves the asymmetric composition without horizontal overflow. Recipient, theme, tone, and note state are represented in the direct URL.

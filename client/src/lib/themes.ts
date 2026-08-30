@@ -6,12 +6,14 @@ export type WishTone = "sneh" | "masti" | "dooriyan";
 export type WishCustomization = {
   theme: CardTheme;
   tone: WishTone;
+  recipient: string;
   note: string;
 };
 
 export const DEFAULT_CUSTOMIZATION: WishCustomization = {
   theme: "gulal",
   tone: "sneh",
+  recipient: "",
   note: "",
 };
 
@@ -77,6 +79,11 @@ export function normalizeCustomization(
   return {
     theme,
     tone,
+    recipient: (input?.recipient || "")
+      .normalize("NFC")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 40),
     note: (input?.note || "").normalize("NFC").trim().slice(0, 140),
   };
 }

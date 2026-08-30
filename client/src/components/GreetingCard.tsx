@@ -8,19 +8,20 @@ import { TONE_MESSAGES, type WishCustomization } from "@/lib/themes";
 
 type GreetingCardProps = {
   creator: string;
+  recipient: string;
   customization: WishCustomization;
 };
 
 const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
-  ({ creator, customization }, ref) => {
-    const name = creator || "मेरे प्यारे भाई / बहन";
+  ({ creator, recipient, customization }, ref) => {
+    const name = recipient || "मेरे प्यारे भाई / बहन";
     const isLongName = name.length > 28;
 
     return (
       <article
         ref={ref}
         className={`greeting-card greeting-card--${customization.theme}${isLongName ? " is-long-name" : ""}`}
-        aria-label={`${name} की ओर से रक्षा बंधन की शुभकामना`}
+        aria-label={`${creator || "आपके अपने"} की ओर से ${name} के लिए रक्षा बंधन की शुभकामना`}
       >
         <img
           className="greeting-card__art"
@@ -40,7 +41,9 @@ const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
           <p className="greeting-card__kicker">
             <Sparkles size={13} aria-hidden="true" /> रक्षा बंधन 2026
           </p>
-          <p className="greeting-card__dear">प्यार भरी शुभकामना</p>
+          <p className="greeting-card__dear">
+            {recipient ? "प्यार भरी शुभकामना" : "प्यार भरी शुभकामना"}
+          </p>
           <h2>{name}</h2>
           <p className="greeting-card__wish">
             {TONE_MESSAGES[customization.tone]}

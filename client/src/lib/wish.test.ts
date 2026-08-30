@@ -44,12 +44,20 @@ describe("personalized wish utilities", () => {
     expect(path).toContain("note=");
   });
 
+  it("persists a recipient name and addresses it in shared copy", () => {
+    const path = toWishPath("Parth", { recipient: "आरव", tone: "masti" });
+    const message = shareCaption("Parth", `https://example.com${path}`, "आरव");
+    expect(path).toContain("to=%E0%A4%86%E0%A4%B0%E0%A4%B5");
+    expect(message).toContain("प्रिय आरव");
+    expect(message).toContain("Parth की ओर से");
+  });
+
   it("falls back to a safe default for unsupported customization values", () => {
     expect(
       normalizeCustomization({
         theme: "unknown" as never,
         tone: "unknown" as never,
       })
-    ).toEqual({ theme: "gulal", tone: "sneh", note: "" });
+    ).toEqual({ theme: "gulal", tone: "sneh", recipient: "", note: "" });
   });
 });

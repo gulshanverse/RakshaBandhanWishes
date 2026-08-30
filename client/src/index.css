@@ -1777,3 +1777,98 @@ input:focus-visible {
     padding: 8px 7px;
   }
 }
+
+/* Recipient + carousel controls: browseable stationery choices should remain compact and thumb-friendly. */
+.personalizer__labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.personalizer__labels > span {
+  color: #b08b73;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.personalizer__recipient {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 12px;
+  margin: 13px 0 0 37px;
+  border-top: 1px dashed #dbc09d;
+  padding-top: 10px;
+}
+.personalizer__recipient label {
+  font-size: 12px;
+}
+.personalizer__recipient label small {
+  color: #b08b73;
+  font-family: "Manrope", sans-serif;
+  font-size: 8px;
+}
+.personalizer__recipient input {
+  min-width: 0;
+  height: 30px;
+  border: 0;
+  border-bottom: 1px solid #d2b384;
+  padding: 0 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Noto Serif Devanagari", serif;
+  font-size: 13px;
+}
+.personalizer__recipient input::placeholder {
+  color: #baa391;
+}
+.personalizer__recipient input:focus {
+  border-color: var(--red);
+  outline: 0;
+}
+.theme-carousel {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 7px;
+}
+.theme-carousel__arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #dec69e;
+  border-radius: 50%;
+  background: #fff9eb;
+  color: var(--red);
+  transition:
+    background 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.theme-carousel__arrow:hover {
+  background: var(--red);
+  color: #fff9eb;
+  transform: scale(1.05);
+}
+.theme-carousel .theme-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .personalizer__recipient {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    margin-left: 0;
+  }
+  .theme-carousel {
+    gap: 5px;
+  }
+  .theme-carousel__arrow {
+    width: 26px;
+    height: 26px;
+  }
+  .theme-carousel .theme-grid {
+    gap: 6px;
+  }
+}

@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   HeartHandshake,
@@ -51,8 +53,8 @@ function updateMeta(selector: string, content: string) {
 
 function useSocialMetadata(creator: string, customization: WishCustomization) {
   useEffect(() => {
-    const title = socialTitle(creator);
-    const description = socialDescription(creator);
+    const title = socialTitle(creator, customization.recipient);
+    const description = socialDescription(creator, customization.recipient);
     const url = creator
       ? absoluteWishUrl(creator, customization)
       : window.location.href;
@@ -90,6 +92,13 @@ export default function Home({ routeCreator }: HomeProps) {
   const [customization, setCustomization] = useState<WishCustomization>(() =>
     readCustomizationFromUrl()
   );
+  const [themeCursor, setThemeCursor] = useState(() => {
+    const selected = readCustomizationFromUrl().theme;
+    return Math.max(
+      0,
+      CARD_THEMES.findIndex(option => option.id === selected)
+    );
+  });
 
   useSocialMetadata(creator, customization);
 
@@ -119,6 +128,9 @@ export default function Home({ routeCreator }: HomeProps) {
   const currentLink = creator
     ? absoluteWishUrl(creator, customization)
     : window.location.href;
+  const visibleThemes = [0, 1, 2].map(
+    offset => CARD_THEMES[(themeCursor + offset) % CARD_THEMES.length]
+  );
 
   const createWish = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -143,7 +155,20 @@ export default function Home({ routeCreator }: HomeProps) {
   const updateCustomization = (updates: Partial<WishCustomization>) => {
     const next = normalizeCustomization({ ...customization, ...updates });
     setCustomization(next);
+    if (updates.theme) {
+      const nextIndex = CARD_THEMES.findIndex(
+        option => option.id === updates.theme
+      );
+      if (nextIndex >= 0) setThemeCursor(nextIndex);
+    }
     if (creator) setLocation(toWishPath(creator, next), { replace: true });
+  };
+
+  const browseThemes = (direction: 1 | -1) => {
+    const nextIndex =
+      (themeCursor + direction + CARD_THEMES.length) % CARD_THEMES.length;
+    setThemeCursor(nextIndex);
+    updateCustomization({ theme: CARD_THEMES[nextIndex].id });
   };
 
   const copyLink = async () => {
@@ -175,8 +200,8 @@ export default function Home({ routeCreator }: HomeProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: socialTitle(creator),
-          text: shareCaption(creator, url),
+          title: socialTitle(creator, customization.recipient),
+          text: shareCaption(creator, url, customization.recipient),
           url,
         });
       } catch (error) {
@@ -222,11 +247,12 @@ export default function Home({ routeCreator }: HomeProps) {
     setName("");
     setCreator("");
     setCustomization(DEFAULT_CUSTOMIZATION);
+    setThemeCursor(0);
     setLocation("/");
     window.setTimeout(() => inputRef.current?.focus(), 140);
   };
 
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(creator, currentLink))}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(creator, currentLink, customization.recipient))}`;
 
   return (
     <div className="site-shell">
@@ -293,7 +319,10 @@ export default function Home({ routeCreator }: HomeProps) {
           </div>
 
           <form className="personalizer" onSubmit={createWish}>
-            <label htmlFor="creator">आपका नाम क्या है?</label>
+            <div className="personalizer__labels">
+              <label htmlFor="creator">आपका नाम क्या है?</label>
+              <span>भेजने वाला</span>
+            </div>
             <div className="personalizer__field">
               <HeartHandshake size={20} aria-hidden="true" />
               <input
@@ -311,6 +340,21 @@ export default function Home({ routeCreator }: HomeProps) {
               </button>
             </div>
             <p id="name-help">Hindi या English, दोनों में नाम लिख सकते हैं।</p>
+            <div className="personalizer__recipient">
+              <label htmlFor="recipient">
+                किसके लिए? <small>(वैकल्पिक)</small>
+              </label>
+              <input
+                id="recipient"
+                value={customization.recipient}
+                onChange={event =>
+                  updateCustomization({ recipient: event.target.value })
+                }
+                placeholder="भाई, बहन या किसी खास का नाम"
+                maxLength={40}
+                autoComplete="off"
+              />
+            </div>
           </form>
 
           <section className="customizer" aria-labelledby="customizer-title">
@@ -323,27 +367,49 @@ export default function Home({ routeCreator }: HomeProps) {
             </div>
             <fieldset>
               <legend>कार्ड का रंग</legend>
-              <div className="theme-grid">
-                {CARD_THEMES.map(option => (
-                  <button
-                    key={option.id}
-                    className={`theme-option${customization.theme === option.id ? " is-selected" : ""}`}
-                    type="button"
-                    aria-pressed={customization.theme === option.id}
-                    onClick={() => updateCustomization({ theme: option.id })}
-                  >
-                    <span
-                      className="theme-option__swatch"
-                      style={{
-                        background: `linear-gradient(135deg, ${option.colors[0]} 0 50%, ${option.colors[1]} 50% 100%)`,
-                      }}
-                    />
-                    <span>
-                      <strong>{option.label}</strong>
-                      <small>{option.caption}</small>
-                    </span>
-                  </button>
-                ))}
+              <div className="theme-carousel" aria-label="कार्ड थीम ब्राउज़र">
+                <button
+                  className="theme-carousel__arrow"
+                  type="button"
+                  aria-label="पिछली थीम"
+                  onClick={() => browseThemes(-1)}
+                >
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+                <div
+                  className="theme-grid"
+                  role="group"
+                  aria-label="दिखाई जा रही थीम"
+                >
+                  {visibleThemes.map(option => (
+                    <button
+                      key={option.id}
+                      className={`theme-option${customization.theme === option.id ? " is-selected" : ""}`}
+                      type="button"
+                      aria-pressed={customization.theme === option.id}
+                      onClick={() => updateCustomization({ theme: option.id })}
+                    >
+                      <span
+                        className="theme-option__swatch"
+                        style={{
+                          background: `linear-gradient(135deg, ${option.colors[0]} 0 50%, ${option.colors[1]} 50% 100%)`,
+                        }}
+                      />
+                      <span>
+                        <strong>{option.label}</strong>
+                        <small>{option.caption}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  className="theme-carousel__arrow"
+                  type="button"
+                  aria-label="अगली थीम"
+                  onClick={() => browseThemes(1)}
+                >
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
               </div>
             </fieldset>
             <fieldset>
@@ -408,6 +474,7 @@ export default function Home({ routeCreator }: HomeProps) {
             <GreetingCard
               ref={cardRef}
               creator={creator}
+              recipient={customization.recipient}
               customization={customization}
             />
           </div>

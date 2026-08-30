@@ -1,4 +1,4 @@
-# Raksha Bandhan Personalized Wishes(Hindi & English)
+# Raksha Bandhan Personalized Wishes
 
 **Raksha Bandhan Personalized Wishes** is a mobile-first, shareable festival greeting experience. A visitor writes a name in Hindi or English, receives a personal Hindi wish with a stable URL, and can share or download the greeting card. The experience is intentionally frontend-only: no accounts, database, or secret keys are required.
 
@@ -13,6 +13,8 @@
 | Downloadable cards          | Exports the on-screen personalized card as a sharp PNG at three-times pixel density.                                                                      |
 | Social metadata             | Provides static Open Graph/Twitter card tags and a 1200×630 festive preview image; browser metadata updates to reflect a named greeting after route load. |
 | Card customization          | Lets users choose four card themes, three message tones, and an optional 140-character note; selections persist in the shared URL.                        |
+| Recipient personalization   | Adds an optional recipient name that appears in the card, metadata, and shared message while the sender remains the signoff.                              |
+| Theme preview carousel      | Presents three theme previews at a time with accessible previous/next controls for quick browsing on small screens.                                       |
 | Mobile-first UI             | Supports small screens from 320px upward and expands into an asymmetric editorial desktop composition.                                                    |
 | Festive visual system       | Uses the **Gota & Gulal** identity: ivory paper, raksha red, marigold gold, teal accents, and rakhi-inspired detail.                                      |
 
@@ -113,7 +115,7 @@ firebase.json                      Firebase Hosting configuration
 
 The experience intentionally stores no personal information remotely. The visitor’s name functions as the wish creator and is encoded directly in the URL path, such as `/wish/Gulshan%20Kumar`; avoid sharing sensitive information through that field. Theme, tone, and optional note selections are encoded as URL query parameters, so a shared link reproduces the same card presentation. Managed imagery is optimized for mobile and mapped through Firebase Hosting redirects, while greeting text is rendered locally in the browser.
 
-The default Open Graph and Twitter metadata is present in the static HTML so social crawlers receive a festive preview image. The browser updates title and description once a named route loads. Because Firebase Hosting serves this project as a static SPA, a crawler that does not execute JavaScript receives the generic rather than name-specific metadata. If named social-card previews are a launch requirement, add an SSR or edge metadata service as a separate, deliberate backend feature.
+The default Open Graph and Twitter metadata is present in the static HTML so social crawlers receive a festive preview image. The browser updates title and description once a named route loads, including the optional recipient name. Because Firebase Hosting serves this project as a static SPA, a crawler that does not execute JavaScript receives the generic rather than name-specific metadata. If named social-card previews are a launch requirement, add an SSR or edge metadata service as a separate, deliberate backend feature.
 
 ## References
 

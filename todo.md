@@ -10,3 +10,7 @@
 - [ ] Add selectable card themes with shareable customization state.
 - [ ] Add user controls for greeting message, accent treatment, and card presentation while preserving export and accessibility.
 - [ ] Validate every theme at mobile and desktop sizes, then sync and push the feature.
+
+- [ ] Add a recipient-name field with validation and shareable URL persistence.
+- [ ] Add an accessible theme preview carousel with browse and selection controls.
+- [ ] Validate recipient-aware cards, sharing, export, carousel keyboard behavior, and responsive layouts, then sync and push.
