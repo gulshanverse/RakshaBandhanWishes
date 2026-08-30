@@ -6,3 +6,7 @@
 - [x] Implement named `/wish/:name` links, graceful unknown-route fallback, and metadata/social-sharing hardening.
 - [x] Confirm Firebase SPA rewrite behavior and production build quality.
 - [x] Commit, push, and confirm the final CI run passes on `main`.
+
+- [ ] Add selectable card themes with shareable customization state.
+- [ ] Add user controls for greeting message, accent treatment, and card presentation while preserving export and accessibility.
+- [ ] Validate every theme at mobile and desktop sizes, then sync and push the feature.

@@ -20,11 +20,19 @@ import GreetingCard from "@/components/GreetingCard";
 import {
   absoluteWishUrl,
   normalizeCreator,
+  readCustomizationFromUrl,
   shareCaption,
   socialDescription,
   socialTitle,
   toWishPath,
 } from "@/lib/wish";
+import {
+  CARD_THEMES,
+  DEFAULT_CUSTOMIZATION,
+  WISH_TONES,
+  normalizeCustomization,
+  type WishCustomization,
+} from "@/lib/themes";
 
 type HomeProps = {
   routeCreator?: string;
@@ -41,11 +49,13 @@ function updateMeta(selector: string, content: string) {
   if (element) element.content = content;
 }
 
-function useSocialMetadata(creator: string) {
+function useSocialMetadata(creator: string, customization: WishCustomization) {
   useEffect(() => {
     const title = socialTitle(creator);
     const description = socialDescription(creator);
-    const url = creator ? absoluteWishUrl(creator) : window.location.href;
+    const url = creator
+      ? absoluteWishUrl(creator, customization)
+      : window.location.href;
     document.title = title;
     updateMeta('meta[name="description"]', description);
     updateMeta('meta[property="og:title"]', title);
@@ -62,13 +72,13 @@ function useSocialMetadata(creator: string) {
       document.head.appendChild(canonical);
     }
     canonical.href = url;
-  }, [creator]);
+  }, [creator, customization]);
 }
 
 export default function Home({ routeCreator }: HomeProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [name, setName] = useState(() =>
     normalizeCreator(routeCreator || legacyCreatorFromUrl())
   );
@@ -77,8 +87,11 @@ export default function Home({ routeCreator }: HomeProps) {
   );
   const [linkCopied, setLinkCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [customization, setCustomization] = useState<WishCustomization>(() =>
+    readCustomizationFromUrl()
+  );
 
-  useSocialMetadata(creator);
+  useSocialMetadata(creator, customization);
 
   useEffect(() => {
     const fromRoute = normalizeCreator(routeCreator);
@@ -86,6 +99,7 @@ export default function Home({ routeCreator }: HomeProps) {
     const incomingCreator = fromRoute || fromLegacyLink;
     setName(incomingCreator);
     setCreator(incomingCreator);
+    setCustomization(readCustomizationFromUrl());
 
     if (!routeCreator && fromLegacyLink) {
       setLocation(toWishPath(fromLegacyLink), { replace: true });
@@ -100,9 +114,11 @@ export default function Home({ routeCreator }: HomeProps) {
       }, 160);
       return () => window.clearTimeout(timer);
     }
-  }, [routeCreator, setLocation]);
+  }, [routeCreator, location, setLocation]);
 
-  const currentLink = creator ? absoluteWishUrl(creator) : window.location.href;
+  const currentLink = creator
+    ? absoluteWishUrl(creator, customization)
+    : window.location.href;
 
   const createWish = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -116,7 +132,7 @@ export default function Home({ routeCreator }: HomeProps) {
 
     setCreator(cleanName);
     setName(cleanName);
-    setLocation(toWishPath(cleanName));
+    setLocation(toWishPath(cleanName, customization));
     window.setTimeout(() => {
       document
         .getElementById("your-wish")
@@ -124,8 +140,16 @@ export default function Home({ routeCreator }: HomeProps) {
     }, 80);
   };
 
+  const updateCustomization = (updates: Partial<WishCustomization>) => {
+    const next = normalizeCustomization({ ...customization, ...updates });
+    setCustomization(next);
+    if (creator) setLocation(toWishPath(creator, next), { replace: true });
+  };
+
   const copyLink = async () => {
-    const url = creator ? absoluteWishUrl(creator) : window.location.href;
+    const url = creator
+      ? absoluteWishUrl(creator, customization)
+      : window.location.href;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -145,7 +169,9 @@ export default function Home({ routeCreator }: HomeProps) {
   };
 
   const nativeShare = async () => {
-    const url = creator ? absoluteWishUrl(creator) : window.location.href;
+    const url = creator
+      ? absoluteWishUrl(creator, customization)
+      : window.location.href;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -195,6 +221,7 @@ export default function Home({ routeCreator }: HomeProps) {
   const startFresh = () => {
     setName("");
     setCreator("");
+    setCustomization(DEFAULT_CUSTOMIZATION);
     setLocation("/");
     window.setTimeout(() => inputRef.current?.focus(), 140);
   };
@@ -285,6 +312,73 @@ export default function Home({ routeCreator }: HomeProps) {
             </div>
             <p id="name-help">Hindi या English, दोनों में नाम लिख सकते हैं।</p>
           </form>
+
+          <section className="customizer" aria-labelledby="customizer-title">
+            <div className="customizer__heading">
+              <div>
+                <p className="section-tag">कार्ड सजाइए</p>
+                <h2 id="customizer-title">अपनी पसंद का रंग और अंदाज़ चुनें।</h2>
+              </div>
+              <span className="customizer__stamp">04</span>
+            </div>
+            <fieldset>
+              <legend>कार्ड का रंग</legend>
+              <div className="theme-grid">
+                {CARD_THEMES.map(option => (
+                  <button
+                    key={option.id}
+                    className={`theme-option${customization.theme === option.id ? " is-selected" : ""}`}
+                    type="button"
+                    aria-pressed={customization.theme === option.id}
+                    onClick={() => updateCustomization({ theme: option.id })}
+                  >
+                    <span
+                      className="theme-option__swatch"
+                      style={{
+                        background: `linear-gradient(135deg, ${option.colors[0]} 0 50%, ${option.colors[1]} 50% 100%)`,
+                      }}
+                    />
+                    <span>
+                      <strong>{option.label}</strong>
+                      <small>{option.caption}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>शुभकामना का अंदाज़</legend>
+              <div className="tone-list">
+                {WISH_TONES.map(option => (
+                  <button
+                    key={option.id}
+                    className={`tone-option${customization.tone === option.id ? " is-selected" : ""}`}
+                    type="button"
+                    aria-pressed={customization.tone === option.id}
+                    onClick={() => updateCustomization({ tone: option.id })}
+                  >
+                    <strong>{option.label}</strong>
+                    <small>{option.caption}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="customizer__note">
+              <span>
+                अपनी एक पंक्ति जोड़ें <small>(वैकल्पिक)</small>
+              </span>
+              <textarea
+                value={customization.note}
+                maxLength={140}
+                rows={2}
+                placeholder="जैसे — इस बार मिठाई मेरी तरफ़ से!"
+                onChange={event =>
+                  updateCustomization({ note: event.target.value })
+                }
+              />
+              <small>{customization.note.length}/140</small>
+            </label>
+          </section>
         </section>
 
         <section
@@ -311,7 +405,11 @@ export default function Home({ routeCreator }: HomeProps) {
 
           <div className="card-stage">
             <div className="card-stage__glow" aria-hidden="true" />
-            <GreetingCard ref={cardRef} creator={creator} />
+            <GreetingCard
+              ref={cardRef}
+              creator={creator}
+              customization={customization}
+            />
           </div>
 
           <div className="share-panel" aria-label="शुभकामना साझा करें">

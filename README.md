@@ -12,6 +12,7 @@
 | WhatsApp and social sharing | Opens a prefilled WhatsApp message and uses native device sharing where available; copying the link is the fallback.                                      |
 | Downloadable cards          | Exports the on-screen personalized card as a sharp PNG at three-times pixel density.                                                                      |
 | Social metadata             | Provides static Open Graph/Twitter card tags and a 1200×630 festive preview image; browser metadata updates to reflect a named greeting after route load. |
+| Card customization          | Lets users choose four card themes, three message tones, and an optional 140-character note; selections persist in the shared URL.                        |
 | Mobile-first UI             | Supports small screens from 320px upward and expands into an asymmetric editorial desktop composition.                                                    |
 | Festive visual system       | Uses the **Gota & Gulal** identity: ivory paper, raksha red, marigold gold, teal accents, and rakhi-inspired detail.                                      |
 
@@ -102,6 +103,7 @@ client/src/pages/Home.tsx          Main landing page and personalisation/share l
 client/src/components/GreetingCard.tsx  Exportable personalised greeting-card component
 client/src/lib/wish.ts             URL-safe naming, share-copy, and browser metadata utilities
 client/src/lib/wish.test.ts        Unit coverage for personalization and URL behavior
+client/src/lib/themes.ts            Theme catalog, tone copy, defaults, and customization validation
 client/src/index.css               Gota & Gulal design system and responsive styling
 firebase.json                      Firebase Hosting configuration
 .github/workflows/ci.yml           GitHub Actions validation workflow
@@ -109,7 +111,7 @@ firebase.json                      Firebase Hosting configuration
 
 ## Notes for Maintainers
 
-The experience intentionally stores no personal information remotely. The visitor’s name functions as the wish creator and is encoded directly in the URL path, such as `/wish/Gulshan%20Kumar`; avoid sharing sensitive information through that field. Managed imagery is optimized for mobile and mapped through Firebase Hosting redirects, while greeting text is rendered locally in the browser.
+The experience intentionally stores no personal information remotely. The visitor’s name functions as the wish creator and is encoded directly in the URL path, such as `/wish/Gulshan%20Kumar`; avoid sharing sensitive information through that field. Theme, tone, and optional note selections are encoded as URL query parameters, so a shared link reproduces the same card presentation. Managed imagery is optimized for mobile and mapped through Firebase Hosting redirects, while greeting text is rendered locally in the browser.
 
 The default Open Graph and Twitter metadata is present in the static HTML so social crawlers receive a festive preview image. The browser updates title and description once a named route loads. Because Firebase Hosting serves this project as a static SPA, a crawler that does not execute JavaScript receives the generic rather than name-specific metadata. If named social-card previews are a launch requirement, add an SSR or edge metadata service as a separate, deliberate backend feature.
 

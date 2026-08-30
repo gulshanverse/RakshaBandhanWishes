@@ -4,20 +4,22 @@
  */
 import { forwardRef } from "react";
 import { HeartHandshake, Sparkles } from "lucide-react";
+import { TONE_MESSAGES, type WishCustomization } from "@/lib/themes";
 
 type GreetingCardProps = {
   creator: string;
+  customization: WishCustomization;
 };
 
 const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
-  ({ creator }, ref) => {
+  ({ creator, customization }, ref) => {
     const name = creator || "मेरे प्यारे भाई / बहन";
     const isLongName = name.length > 28;
 
     return (
       <article
         ref={ref}
-        className={`greeting-card${isLongName ? " is-long-name" : ""}`}
+        className={`greeting-card greeting-card--${customization.theme}${isLongName ? " is-long-name" : ""}`}
         aria-label={`${name} की ओर से रक्षा बंधन की शुभकामना`}
       >
         <img
@@ -41,9 +43,11 @@ const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
           <p className="greeting-card__dear">प्यार भरी शुभकामना</p>
           <h2>{name}</h2>
           <p className="greeting-card__wish">
-            इस रक्षाबंधन, आपका साथ मेरे जीवन की सबसे सुंदर डोर बना रहे। हर खुशी
-            में मुस्कान और हर राह में भरोसा बना रहे।
+            {TONE_MESSAGES[customization.tone]}
           </p>
+          {customization.note ? (
+            <p className="greeting-card__note">“{customization.note}”</p>
+          ) : null}
           <div className="greeting-card__seal" aria-hidden="true">
             <img
               src="/manus-storage/rakhi-mark-web_ea9b9557.webp"

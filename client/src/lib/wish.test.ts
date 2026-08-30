@@ -5,6 +5,7 @@ import {
   shareCaption,
   toWishPath,
 } from "./wish";
+import { normalizeCustomization } from "./themes";
 
 describe("personalized wish utilities", () => {
   it("normalizes spaced English and Hindi names", () => {
@@ -29,5 +30,26 @@ describe("personalized wish utilities", () => {
 
   it("rejects malformed URL encoding gracefully", () => {
     expect(decodeCreatorSegment("%E0%A4%ZZ")).toBe("");
+  });
+
+  it("persists selected card customization in the wish path", () => {
+    const path = toWishPath("Parth", {
+      theme: "neelam",
+      tone: "dooriyan",
+      note: "मिठाई मेरी तरफ़ से",
+    });
+    expect(path).toContain("/wish/Parth?");
+    expect(path).toContain("theme=neelam");
+    expect(path).toContain("tone=dooriyan");
+    expect(path).toContain("note=");
+  });
+
+  it("falls back to a safe default for unsupported customization values", () => {
+    expect(
+      normalizeCustomization({
+        theme: "unknown" as never,
+        tone: "unknown" as never,
+      })
+    ).toEqual({ theme: "gulal", tone: "sneh", note: "" });
   });
 });

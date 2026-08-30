@@ -23,3 +23,13 @@ The production server returned `200 text/html` for both `/wish/Parth` and an unk
 Browser-console and network-request logs contained no runtime errors or failed requests from the QA pass. The page provides visible focus styles, labelled name input, semantic buttons/links, descriptive card accessibility text, and a `prefers-reduced-motion` override.
 
 The remaining pass is final repository validation and the GitHub Actions run after pushing the launch-hardening commit.
+
+## Theme Customization QA
+
+The 390px pass shows four selectable color themes, three tone choices, and an optional note field fitting into the existing editorial flow without clipping or horizontal overflow. A direct Neelam link preserves its selected theme, tone, and note in the page controls and card preview. The 1440px Gulabi pass keeps the customization atelier aligned with the asymmetric hero while the card remains the visual centerpiece.
+
+Theme state is encoded in the personalized URL through `theme`, `tone`, and `note` query parameters, with invalid values falling back to the classic defaults. The card export receives the same state as the on-screen card.
+
+## Theme Review
+
+The final desktop review confirms the customization atelier feels integrated with the Gota & Gulal identity rather than added as a generic control panel. The four theme options, three tones, and note field maintain the Hindi-first hierarchy, asymmetric composition, and keepsake-card centerpiece. The selected Neelam preview reads as a distinct stationery variation while preserving the same brand system. Visual review recommendation: ship the current direction.
