@@ -48,7 +48,7 @@ describe("personalized wish utilities", () => {
     const path = toWishPath("Parth", { recipient: "आरव", tone: "masti" });
     const message = shareCaption("Parth", `https://example.com${path}`, "आरव");
     expect(path).toContain("to=%E0%A4%86%E0%A4%B0%E0%A4%B5");
-    expect(message).toContain("प्रिय आरव");
+    expect(message).toContain("प्यारे भाई / बहन आरव");
     expect(message).toContain("Parth की ओर से");
   });
 
@@ -58,6 +58,13 @@ describe("personalized wish utilities", () => {
         theme: "unknown" as never,
         tone: "unknown" as never,
       })
-    ).toEqual({ theme: "gulal", tone: "sneh", recipient: "", note: "" });
+    ).toEqual({
+      theme: "gulal",
+      tone: "sneh",
+      recipient: "",
+      relationship: "sibling",
+      pack: "hindi",
+      note: "",
+    });
   });
 });

@@ -37,3 +37,7 @@ The final desktop review confirms the customization atelier feels integrated wit
 ## Recipient and Carousel QA
 
 The 390px personalized route renders the recipient name in the card, while the sender remains in the signoff. The compact carousel displays three theme cards with previous/next controls and keeps the selected Neelam state visible. The 1440px route renders the Gulabi theme with a recipient name and preserves the asymmetric composition without horizontal overflow. Recipient, theme, tone, and note state are represented in the direct URL.
+
+## Regional Relationship QA
+
+At 390px, a Bengali Sister route renders Bengali address and message copy with the recipient name in the card; a Marathi Brother route renders the Marathi message and brother-specific address with no clipping or horizontal overflow. The language selector, relationship chips, and theme carousel remain compact and thumb-friendly above the sender/recipient form.

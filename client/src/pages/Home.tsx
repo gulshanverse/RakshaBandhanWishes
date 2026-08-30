@@ -31,6 +31,8 @@ import {
 import {
   CARD_THEMES,
   DEFAULT_CUSTOMIZATION,
+  MESSAGE_PACKS,
+  RELATIONSHIPS,
   WISH_TONES,
   normalizeCustomization,
   type WishCustomization,
@@ -201,7 +203,7 @@ export default function Home({ routeCreator }: HomeProps) {
       try {
         await navigator.share({
           title: socialTitle(creator, customization.recipient),
-          text: shareCaption(creator, url, customization.recipient),
+          text: shareCaption(creator, url, customization),
           url,
         });
       } catch (error) {
@@ -252,7 +254,7 @@ export default function Home({ routeCreator }: HomeProps) {
     window.setTimeout(() => inputRef.current?.focus(), 140);
   };
 
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(creator, currentLink, customization.recipient))}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption(creator, currentLink, customization))}`;
 
   return (
     <div className="site-shell">
@@ -429,6 +431,42 @@ export default function Home({ routeCreator }: HomeProps) {
                 ))}
               </div>
             </fieldset>
+            <fieldset>
+              <legend>रिश्ता चुनें</legend>
+              <div className="relationship-grid">
+                {RELATIONSHIPS.map(option => (
+                  <button
+                    key={option.id}
+                    className={`relationship-option${customization.relationship === option.id ? " is-selected" : ""}`}
+                    type="button"
+                    aria-pressed={customization.relationship === option.id}
+                    onClick={() =>
+                      updateCustomization({ relationship: option.id })
+                    }
+                  >
+                    <strong>{option.localLabel}</strong>
+                    <small>{option.label}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="pack-select">
+              <span>भाषा और क्षेत्र</span>
+              <select
+                value={customization.pack}
+                onChange={event =>
+                  updateCustomization({
+                    pack: event.target.value as WishCustomization["pack"],
+                  })
+                }
+              >
+                {MESSAGE_PACKS.map(option => (
+                  <option key={option.id} value={option.id}>
+                    {option.label} — {option.caption}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="customizer__note">
               <span>
                 अपनी एक पंक्ति जोड़ें <small>(वैकल्पिक)</small>

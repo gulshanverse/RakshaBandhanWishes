@@ -14,3 +14,7 @@
 - [ ] Add a recipient-name field with validation and shareable URL persistence.
 - [ ] Add an accessible theme preview carousel with browse and selection controls.
 - [ ] Validate recipient-aware cards, sharing, export, carousel keyboard behavior, and responsive layouts, then sync and push.
+
+- [ ] Add Brother/Sister/other relationship labels with tailored Hindi greeting copy.
+- [ ] Add regional message packs for Hindi, Hinglish, Bengali, Marathi, Tamil, Telugu, and Punjabi contexts.
+- [ ] Persist language and relationship choices in shared URLs and validate card, sharing, metadata, export, and responsive states.

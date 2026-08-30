@@ -4,7 +4,11 @@
  */
 import { forwardRef } from "react";
 import { HeartHandshake, Sparkles } from "lucide-react";
-import { TONE_MESSAGES, type WishCustomization } from "@/lib/themes";
+import {
+  getRelationshipAddress,
+  getWishMessage,
+  type WishCustomization,
+} from "@/lib/themes";
 
 type GreetingCardProps = {
   creator: string;
@@ -42,11 +46,20 @@ const GreetingCard = forwardRef<HTMLDivElement, GreetingCardProps>(
             <Sparkles size={13} aria-hidden="true" /> रक्षा बंधन 2026
           </p>
           <p className="greeting-card__dear">
-            {recipient ? "प्यार भरी शुभकामना" : "प्यार भरी शुभकामना"}
+            {recipient
+              ? getRelationshipAddress(
+                  customization.pack,
+                  customization.relationship
+                )
+              : "प्यार भरी शुभकामना"}
           </p>
           <h2>{name}</h2>
           <p className="greeting-card__wish">
-            {TONE_MESSAGES[customization.tone]}
+            {getWishMessage(
+              customization.pack,
+              customization.tone,
+              customization.relationship
+            )}
           </p>
           {customization.note ? (
             <p className="greeting-card__note">“{customization.note}”</p>

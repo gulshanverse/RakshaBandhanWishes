@@ -1,6 +1,8 @@
 /** Gota & Gulal design reminder: utility logic keeps the ritual frictionless—one name, one crafted link, one shareable keepsake. */
 import {
   DEFAULT_CUSTOMIZATION,
+  getRelationshipAddress,
+  getWishMessage,
   normalizeCustomization,
   type WishCustomization,
 } from "./themes";
@@ -36,6 +38,9 @@ export function toWishPath(
     params.set("theme", next.theme);
   if (next.tone !== DEFAULT_CUSTOMIZATION.tone) params.set("tone", next.tone);
   if (next.recipient) params.set("to", next.recipient);
+  if (next.relationship !== DEFAULT_CUSTOMIZATION.relationship)
+    params.set("rel", next.relationship);
+  if (next.pack !== DEFAULT_CUSTOMIZATION.pack) params.set("lang", next.pack);
   if (next.note) params.set("note", next.note);
   const query = params.toString();
   return `/wish/${encodeURIComponent(cleanCreator)}${query ? `?${query}` : ""}`;
@@ -61,15 +66,32 @@ export function readCustomizationFromUrl() {
       | WishCustomization["tone"]
       | undefined,
     recipient: params.get("to") || "",
+    relationship: (params.get("rel") || undefined) as
+      | WishCustomization["relationship"]
+      | undefined,
+    pack: (params.get("lang") || undefined) as
+      | WishCustomization["pack"]
+      | undefined,
     note: params.get("note") || "",
   });
 }
 
-export function shareCaption(creator: string, url: string, recipient = "") {
+export function shareCaption(
+  creator: string,
+  url: string,
+  recipientOrCustomization: string | Partial<WishCustomization> = ""
+) {
+  const next = normalizeCustomization(
+    typeof recipientOrCustomization === "string"
+      ? { recipient: recipientOrCustomization }
+      : recipientOrCustomization
+  );
   const name = normalizeCreator(creator) || "आपके अपने";
-  const to = normalizeCreator(recipient);
-  const greeting = to ? `प्रिय ${to},` : "आपके लिए";
-  return `🪢 शुभ रक्षाबंधन! ❤️\n\n${name} की ओर से ${greeting} एक खास रक्षाबंधन शुभकामना।\n\n🔗 ${url}\n\n✨ अपनी शुभकामना बनाएं और अपनों के साथ शेयर करें।`;
+  const address = next.recipient
+    ? `${getRelationshipAddress(next.pack, next.relationship)} ${next.recipient}`
+    : "आपके लिए";
+  const message = getWishMessage(next.pack, next.tone, next.relationship);
+  return `🪢 शुभ रक्षाबंधन! ❤️\n\n${name} की ओर से ${address} एक खास रक्षाबंधन शुभकामना।\n\n${message}\n\n🔗 ${url}\n\n✨ अपनी शुभकामना बनाएं और अपनों के साथ शेयर करें।`;
 }
 
 export function socialTitle(creator: string, recipient = "") {
